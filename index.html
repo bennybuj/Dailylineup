@@ -21,7 +21,22 @@
   body{border-top:6px solid var(--line)}
   .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
   header{text-align:center}
-  .brand{font:600 13px/1 Inter;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .brand{font:600 13px/1.4 Inter;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;padding:0 46px}
+  .wrap{position:relative}
+  .menuBtn{position:absolute;top:10px;left:10px;z-index:40;width:40px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--navy2);color:#fff;font-size:19px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .menu{position:absolute;top:52px;left:10px;right:10px;z-index:41;display:flex;flex-direction:column;gap:8px;transform-origin:top;transform:scaleY(.6);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}
+  .menu.open{transform:none;opacity:1;pointer-events:auto}
+  .menu button{width:100%;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:var(--navy2);color:#fff;font:700 18px Oswald;text-transform:uppercase;letter-spacing:.04em;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer}
+  .gcard .gtext{font-size:14px;line-height:1.5;color:rgba(255,255,255,.88);margin:8px 0 4px}
+  .gcard input{width:100%;margin-top:10px;padding:12px 14px;border-radius:10px;border:0;font:500 16px Inter;color:#111}
+  .gcard .gerr{color:#ffb3b3;font-size:13px;min-height:18px;margin-top:6px}
+  .gladder{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}
+  .gladder div{height:26px;border-radius:5px;background:rgba(255,255,255,.12);font:700 12px/26px Oswald;color:rgba(255,255,255,.6)}
+  .gladder div.done{background:var(--gold);color:#00205B}
+  .gladder div.now{outline:2px solid var(--gold);color:#fff}
+  .linkbtn{background:none;border:0;color:rgba(255,255,255,.7);font:500 13px Inter;text-decoration:underline;margin-top:10px;cursor:pointer}
+  .atPanel{width:100%;max-width:400px;max-height:82vh;overflow:auto;margin:0;background:var(--navy);position:relative}
+  .atPanel .x{position:absolute;top:8px;right:10px}
   .logo{width:88px;height:88px;margin:12px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;
         font:700 24px/1 Oswald;letter-spacing:.04em;box-shadow:0 0 0 3px var(--gold);overflow:hidden}
   .logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:10px}
@@ -103,6 +118,13 @@
 </head>
 <body>
 <div class="wrap">
+  <button class="menuBtn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+  <div class="menu" id="menu">
+    <button type="button" id="mToday">Today's puzzle</button>
+    <button type="button" id="mClassic">80s to 2000s</button>
+    <button type="button" id="mGauntlet">Gauntlet</button>
+    <button type="button" id="mAllTime">All-time leaderboard</button>
+  </div>
   <header>
     <div class="brand">Daily Lineup · <span id="mode">Today's puzzle</span></div>
     <div class="logo" id="logo"></div>
@@ -170,11 +192,39 @@
     </div>
   </div>
 
+  <div class="overlay" id="gOverlay">
+    <div class="card gcard" style="position:relative">
+      <button class="x" id="gClose" type="button" aria-label="Close">×</button>
+      <div class="tag" id="gTag">Gauntlet</div>
+      <h2 id="gTitle">Gauntlet</h2>
+      <div class="gtext" id="gText"></div>
+      <div id="gLoginBox">
+        <input id="gName" maxlength="18" placeholder="Name" autocomplete="username">
+        <input id="gPin" maxlength="8" placeholder="PIN (4–8 digits)" inputmode="numeric" type="password" autocomplete="current-password">
+        <div class="gerr" id="gErr"></div>
+      </div>
+      <div class="gladder" id="gLadder"></div>
+      <button class="btn primary" id="gGo" type="button" style="width:100%;margin-top:12px">Enter the Gauntlet</button>
+      <button class="btn" id="gAlt" type="button" style="width:100%;margin-top:8px;display:none"></button>
+      <button class="linkbtn" id="gLogout" type="button" style="display:none">Log out</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="atOverlay">
+    <div class="lb atPanel">
+      <button class="x" id="atClose" type="button" aria-label="Close">×</button>
+      <h3>All-time leaderboard</h3>
+      <div class="lbnote" style="margin:-2px 0 8px">Total points from every daily puzzle posted under each name.</div>
+      <div id="atList"><div class="lbnote">Loading…</div></div>
+    </div>
+  </div>
+
   <div class="foot">
     New team &amp; game every day at midnight (2010–2026) · Mondays: international special 🌍 · Fridays: World Juniors 🇨🇦🇺🇸<br>Practice mode is unlimited and doesn't count on the leaderboard.<br>
     Lineup: 100 per player · −50 per hint · +250 for the full lineup.<br>
     <button class="practice" id="practiceBtn" type="button">Practice mode: random lineup</button><br><br>
     Fan-made game. Lineups from game box scores; lines from that game's reported pregame lineup. Not affiliated with the NHL or any team.
+    <div style="font-size:10px;opacity:.6;margin-top:10px">Made by Benny Bujold</div>
   </div>
 </div>
 
@@ -349,20 +399,6 @@ const GAMES = [
        [["Brandon Dubinsky",17],["Boone Jenner",38],["Riley Nash",20]]],
     D:[[["Zach Werenski",8],["Seth Jones",3]],[["Scott Harrington",4],["David Savard",58]],[["Adam Clendening",6],["Dean Kukan",14]]],
     G:[["Sergei Bobrovsky",72]] },
-  { team:"San Jose Sharks", date:"2016-06-12", opp:"vs Pittsburgh Penguins", note:"Stanley Cup Final, Game 6 · L 1–3",
-    F:[[["Joonas Donskoi",27],["Joe Thornton",19],["Joe Pavelski",8]],
-       [["Patrick Marleau",12],["Logan Couture",39],["Melker Karlsson",68]],
-       [["Matt Nieto",83],["Chris Tierney",50],["Joel Ward",42]],
-       [["Dainius Zubrus",9],["Nick Spaling",16],["Tommy Wingels",57]]],
-    D:[[["Marc-Edouard Vlasic",44],["Justin Braun",61]],[["Paul Martin",7],["Brent Burns",88]],[["Brenden Dillon",4],["Roman Polak",46]]],
-    G:[["Martin Jones",31]] },
-  { team:"New York Islanders", date:"2021-06-23", logo:"NYI", opp:"vs Tampa Bay Lightning", note:"Stanley Cup Semifinal, Game 6 · W 3–2 (OT)",
-    F:[[["Kyle Palmieri",21],["Mathew Barzal",13],["Jordan Eberle",7]],
-       [["Anthony Beauvillier",18],["Brock Nelson",29],["Josh Bailey",12]],
-       [["Leo Komarov",47],["Jean-Gabriel Pageau",44],["Travis Zajac",14]],
-       [["Matt Martin",17],["Casey Cizikas",53],["Cal Clutterbuck",15]]],
-    D:[[["Adam Pelech",3],["Ryan Pulock",6]],[["Nick Leddy",2],["Scott Mayfield",24]],[["Andy Greene",4],["Noah Dobson",8]]],
-    G:[["Semyon Varlamov",40]] },
 ];
 // Monday specials: international games. Mondays from Nov 30, 2026 take the next special in order;
 // other days keep walking through GAMES (so no daily puzzle is skipped). Once specials run out, Mondays get a regular puzzle.
@@ -465,6 +501,79 @@ const PRACTICE = [
     D:[[["Mattias Ekholm",14],["Evan Bouchard",2]],[["Darnell Nurse",25],["Philip Broberg",86]],[["Brett Kulak",27],["Cody Ceci",5]]],
     G:[["Stuart Skinner",74]] },
 ];
+// 80s to 2000s side mode (from the ☰ menu). Never used by the daily puzzle, practice or the leaderboard.
+// Box scores from these years don't list pregame lines, so forwards and D fill in as they're guessed.
+const CLASSICS = [
+  // Keith Acton wore two numbers for Edmonton that season, so he has no jersey hint (null)
+  { team:"Edmonton Oilers", date:"1988-05-26", logo:"EDM", classic:true, noLines:true, opp:"vs Boston Bruins", note:"Stanley Cup Final, Game 5 · W 6–3 (Gretzky's last game as an Oiler)",
+    F:[[["Wayne Gretzky",99],["Mark Messier",11],["Jari Kurri",17],["Glenn Anderson",9],["Esa Tikkanen",10],["Craig Simpson",18],
+        ["Mike Krushelnyski",26],["Geoff Courtnall",15],["Normand Lacombe",19],["Craig MacTavish",14],["Kevin McClelland",24],["Keith Acton",null]]],
+    D:[[["Kevin Lowe",4],["Steve Smith",5],["Charlie Huddy",22],["Randy Gregg",21],["Craig Muni",28],["Marty McSorley",33]]],
+    G:[["Grant Fuhr",31]] },
+  { team:"Detroit Red Wings", date:"1997-06-07", logo:"DET", classic:true, noLines:true, opp:"vs Philadelphia Flyers", note:"Stanley Cup Final, Game 4 · W 2–1 (Cup clinched)",
+    F:[[["Steve Yzerman",19],["Sergei Fedorov",91],["Brendan Shanahan",14],["Igor Larionov",8],["Vyacheslav Kozlov",13],["Darren McCarty",25],
+        ["Kris Draper",33],["Kirk Maltby",18],["Tomas Sandstrom",28],["Martin Lapointe",20],["Doug Brown",17],["Joe Kocur",26]]],
+    D:[[["Nicklas Lidstrom",5],["Larry Murphy",55],["Vladimir Konstantinov",16],["Viacheslav Fetisov",2],["Bob Rouse",3],["Aaron Ward",27]]],
+    G:[["Mike Vernon",29]] },
+  { team:"Colorado Avalanche", date:"2001-06-09", logo:"COL", classic:true, noLines:true, opp:"vs New Jersey Devils", note:"Stanley Cup Final, Game 7 · W 3–1",
+    F:[[["Joe Sakic",19],["Alex Tanguay",40],["Milan Hejduk",23],["Chris Drury",37],["Steve Reinprecht",28],["Shjon Podein",25],
+        ["Stephane Yelle",26],["Dan Hinote",13],["Ville Nieminen",39],["Dave Reid",14],["Eric Messier",29],["Chris Dingman",11]]],
+    D:[[["Ray Bourque",77],["Rob Blake",4],["Adam Foote",52],["Martin Skoula",41],["Greg de Vries",7],["Jon Klemm",24]]],
+    G:[["Patrick Roy",33]] },
+  { team:"Detroit Red Wings", date:"2002-06-13", logo:"DET", classic:true, noLines:true, opp:"vs Carolina Hurricanes", note:"Stanley Cup Final, Game 5 · W 3–1",
+    F:[[["Steve Yzerman",19],["Sergei Fedorov",91],["Brendan Shanahan",14],["Brett Hull",17],["Luc Robitaille",20],["Pavel Datsyuk",13],
+        ["Igor Larionov",8],["Tomas Holmstrom",96],["Kris Draper",33],["Kirk Maltby",18],["Darren McCarty",25],["Boyd Devereaux",21]]],
+    D:[[["Nicklas Lidstrom",5],["Chris Chelios",24],["Steve Duchesne",28],["Fredrik Olausson",27],["Jiri Slegr",71],["Mathieu Dandenault",11]]],
+    G:[["Dominik Hasek",39]] },
+  { team:"New Jersey Devils", date:"2003-06-09", logo:"NJD", classic:true, noLines:true, opp:"vs Mighty Ducks of Anaheim", note:"Stanley Cup Final, Game 7 · W 3–0",
+    F:[[["Patrik Elias",26],["Scott Gomez",23],["Jamie Langenbrunner",15],["Jeff Friesen",12],["John Madden",11],["Jay Pandolfo",20],
+        ["Brian Gionta",14],["Sergei Brylin",18],["Grant Marshall",29],["Mike Rupp",16],["Pascal Rheaume",21],["Turner Stevenson",24]]],
+    D:[[["Scott Stevens",4],["Scott Niedermayer",27],["Brian Rafalski",28],["Colin White",5],["Ken Daneyko",3],["Tommy Albelin",6]]],
+    G:[["Martin Brodeur",30]] },
+  { team:"Pittsburgh Penguins", date:"2009-06-12", logo:"PIT", classic:true, noLines:true, opp:"at Detroit Red Wings", note:"Stanley Cup Final, Game 7 · W 2–1",
+    F:[[["Sidney Crosby",87],["Evgeni Malkin",71],["Jordan Staal",11],["Chris Kunitz",14],["Bill Guerin",13],["Ruslan Fedotenko",26],
+        ["Miroslav Satan",81],["Maxime Talbot",25],["Tyler Kennedy",48],["Matt Cooke",24],["Pascal Dupuis",9],["Craig Adams",27]]],
+    D:[[["Sergei Gonchar",55],["Brooks Orpik",44],["Kris Letang",58],["Rob Scuderi",4],["Hal Gill",2],["Mark Eaton",7]]],
+    G:[["Marc-Andre Fleury",29]] },
+];
+// Gauntlet (☰ menu): 10 lineups, easy → hard. Log in with a name + PIN; clear every player to unlock the next level.
+// Giving up never shows the answers: the level just resets. These extra lineups are Gauntlet-only.
+const GAUNTLET_EXTRA = [
+  { team:"Florida Panthers", date:"2025-06-17", logo:"FLA", opp:"vs Edmonton Oilers", note:"Stanley Cup Final, Game 6 · W 5–1 (Cup clinched)",
+    F:[[["Carter Verhaeghe",23],["Aleksander Barkov",16],["Sam Reinhart",13]],
+       [["Evan Rodrigues",17],["Sam Bennett",9],["Matthew Tkachuk",19]],
+       [["Eetu Luostarinen",27],["Anton Lundell",15],["Brad Marchand",63]],
+       [["A.J. Greer",10],["Tomas Nosek",92],["Jonah Gadjovich",12]]],
+    D:[[["Gustav Forsling",42],["Aaron Ekblad",5]],[["Niko Mikkola",77],["Seth Jones",3]],[["Nate Schmidt",88],["Dmitry Kulikov",7]]],
+    G:[["Sergei Bobrovsky",72]] },
+  { team:"San Jose Sharks", date:"2016-06-12", opp:"vs Pittsburgh Penguins", note:"Stanley Cup Final, Game 6 · L 1–3",
+    F:[[["Joonas Donskoi",27],["Joe Thornton",19],["Joe Pavelski",8]],
+       [["Patrick Marleau",12],["Logan Couture",39],["Melker Karlsson",68]],
+       [["Matt Nieto",83],["Chris Tierney",50],["Joel Ward",42]],
+       [["Dainius Zubrus",9],["Nick Spaling",16],["Tommy Wingels",57]]],
+    D:[[["Marc-Edouard Vlasic",44],["Justin Braun",61]],[["Paul Martin",7],["Brent Burns",88]],[["Brenden Dillon",4],["Roman Polak",46]]],
+    G:[["Martin Jones",31]] },
+  { team:"New York Islanders", date:"2021-06-23", logo:"NYI", opp:"vs Tampa Bay Lightning", note:"Stanley Cup Semifinal, Game 6 · W 3–2 (OT)",
+    F:[[["Kyle Palmieri",21],["Mathew Barzal",13],["Jordan Eberle",7]],
+       [["Anthony Beauvillier",18],["Brock Nelson",29],["Josh Bailey",12]],
+       [["Leo Komarov",47],["Jean-Gabriel Pageau",44],["Travis Zajac",14]],
+       [["Matt Martin",17],["Casey Cizikas",53],["Cal Clutterbuck",15]]],
+    D:[[["Adam Pelech",3],["Ryan Pulock",6]],[["Nick Leddy",2],["Scott Mayfield",24]],[["Andy Greene",4],["Noah Dobson",8]]],
+    G:[["Semyon Varlamov",40]] },
+];
+const gPick = (t,d)=>[...GAUNTLET_EXTRA, ...PRACTICE, ...SPECIALS].find(g=>g.team===t && g.date===d);
+const GAUNTLET = [
+  gPick("Florida Panthers","2025-06-17"),     // 1  easy: back-to-back Cup clincher
+  gPick("Edmonton Oilers","2024-06-24"),      // 2
+  gPick("Tampa Bay Lightning","2022-06-26"),  // 3
+  gPick("Boston Bruins","2019-06-12"),        // 4
+  gPick("United States","2025-02-15"),        // 5
+  gPick("San Jose Sharks","2016-06-12"),      // 6
+  gPick("Montreal Canadiens","2021-07-07"),   // 7
+  gPick("New York Islanders","2021-06-23"),   // 8
+  gPick("Tampa Bay Lightning","2019-04-16"),  // 9
+  gPick("Chicago Blackhawks","2024-10-08"),   // 10 hard: random regular-season night
+];
 // Scratches, backups and opponents: a guess closest to one of these is a miss, never an autocorrect
 const DECOYS = ["Tyler Bozak","Tim Gleason","Dave Bolland","Mark Fraser","Jerred Smithson","Nazem Kadri",
   "Robert Thomas","Robert Bortuzzo","Jake Allen","David Pastrnak","Charlie Coyle","Torey Krug","Tuukka Rask",
@@ -475,11 +584,11 @@ const DECOYS = ["Tyler Bozak","Tim Gleason","Dave Bolland","Mark Fraser","Jerred
   "Zach Hyman","Evan Bouchard","Stuart Skinner","Corey Perry","Jarome Iginla",
   "Joey Daccord","Ryan Donato","Will Borgen","Elias Pettersson","Quinn Hughes","J.T. Miller","Bo Horvat","Thatcher Demko","Brock Boeser","Kari Lehtonen","Esa Lindell","Cory Schneider","Kyle Palmieri","Adam Henrique","Travis Zajac","Taylor Hall","Curtis McElhinney","Alex Killorn","Luke Schenn","Carey Price","Nick Suzuki","Cole Caufield","Shea Weber","Brendan Gallagher","Chris Mason","Max Pacioretty","P.K. Subban","Tomas Plekanec","Erik Cole","Brian Gionta","Connor Hellebuyck","Patrik Laine","Kyle Connor","Nikolaj Ehlers","Josh Morrissey","Mike Condon","Chris Neil","Colin White","Tommy Wingels","Jake Guentzel","Trevor Daley","Mark Streit","Scott Wilson","Carter Rowney","Karel Vejmelka","Michael Carcone","Kailer Yamamoto","Connor Bedard","Seth Jones","Tyler Bertuzzi","Nick Foligno","Jake Allen","Dennis Cholowski","Juho Lammikko","John Tavares","Joseph Woll","Mathew Knies","Max Domi","Easton Cowan","Pavel Francouz","Ryan Murray","Kurtis MacDermid","Nicolas Aube-Kubel","Brandon Hagel","Nick Paul","Brian Elliott","Malcolm Subban","Griffin Reinhart","Jon Merrill","Brad Hunt","Antti Raanta","Niklas Hjalmarsson","Anthony Duclair","Christian Dvorak",
   "Mikko Koskinen","Kris Russell","Philip Broberg","Johnny Gaudreau","Andrew Mangiapane","Mikael Backlund","Anthony Mantha","Andreas Athanasiou","Jaroslav Halak","Ben Harpur","Libor Hajek","Jonny Brodzinski","Akira Schmid","Vitek Vanecek","Joonas Korpisalo","Alexander Wennberg","Keith Kinkaid","Vladislav Gavrikov","Markus Nutivaara","Jake Oettinger","Jeremy Swayman","Linus Ullmark","Leo Carlsson","Rasmus Andersson","Samuel Ersson","Shea Theodore","Travis Konecny","Adin Hill","Sam Montembeault","Macklin Celebrini","Logan Thompson","Louis Domingue","Anton Stralman","Adam Erne","Jesperi Kotkaniemi","Erik Gustafsson","Arvid Soderblom","Lukas Reichel","Isaak Phillips",
-  "Ilya Sorokin","Micheal Haley","Dylan DeMelo","Connor Ingram"];
+  "Ilya Sorokin","Micheal Haley","Chris Osgood","Kevin Hodson","Manny Legace","Joe Nieuwendyk","Jason Arnott","Bobby Holik","Eric Lindros","John LeClair","Ron Hextall","Peter Forsberg","Mario Lemieux","Jaromir Jagr","Henrik Zetterberg","Andy Moog","Cam Neely","Paul Coffey","Bill Ranford","Dylan DeMelo","Connor Ingram"];
 const ALIASES = { "jvr":"James van Riemsdyk", "nikolay kulemin":"Nikolai Kulemin", "jml":"John-Michael Liles", "grabo":"Mikhail Grabovski",
   "ovi":"Alex Ovechkin", "ovechkin":"Alex Ovechkin", "kuzy":"Evgeny Kuznetsov", "geno":"Evgeni Malkin", "sid":"Sidney Crosby", "tj oshie":"T.J. Oshie", "oshie":"T.J. Oshie",
   "ror":"Ryan O'Reilly", "petro":"Alex Pietrangelo", "binner":"Jordan Binnington", "chucky":"Matthew Tkachuk", "bob":"Sergei Bobrovsky", "bobrovsky":"Sergei Bobrovsky",
-  "oel":"Oliver Ekman-Larsson", "kopi":"Anze Kopitar", "bergy":"Patrice Bergeron", "marchy":"Brad Marchand", "looch":"Milan Lucic", "dsp":"Devante Smith-Pelly",
+  "oel":"Oliver Ekman-Larsson", "kopi":"Anze Kopitar", "bergy":"Patrice Bergeron", "marchy":"Brad Marchand", "looch":"Milan Lucic", "dsp":"Devante Smith-Pelly", "slava kozlov":"Vyacheslav Kozlov", "slava fetisov":"Viacheslav Fetisov", "vlad konstantinov":"Vladimir Konstantinov", "joey kocur":"Joe Kocur", "maf":"Marc-Andre Fleury", "the dominator":"Dominik Hasek", "homer":"Tomas Holmstrom",
   "matt barzal":"Mathew Barzal", "joseph cecconi":"Joe Cecconi", "pld":"Pierre-Luc Dubois" };
 
 // Team abbreviation + colours. The logo tries the NHL's logo file first (works once the game is
@@ -553,7 +662,7 @@ function practicePool(){
   return pool;
 }
 
-const POOL = [...new Set(GAMES.concat(SPECIALS, FRIDAYS, PRACTICE).flatMap(g=>[...g.F.flat(),...g.D.flat(),...g.G].map(p=>p[0])).concat(DECOYS))].sort((a,b)=>last(a).localeCompare(last(b)));
+const POOL = [...new Set(GAMES.concat(SPECIALS, FRIDAYS, PRACTICE, CLASSICS, GAUNTLET_EXTRA).flatMap(g=>[...g.F.flat(),...g.D.flat(),...g.G].map(p=>p[0])).concat(DECOYS))].sort((a,b)=>last(a).localeCompare(last(b)));
 
 // ---------- POINTS ----------
 const PER_PLAYER=100, HINT_COST=50, PERFECT_BONUS=250;
@@ -561,14 +670,16 @@ function points(){ const n=state.found.length, total=all().length, h=3-state.hin
   return Math.max(0, n*PER_PLAYER - h*HINT_COST + (n===total?PERFECT_BONUS:0)); }
 
 // ---------- STATE ----------
-let game, state, daily = true, saveKey;
+let game, state, daily = true, saveKey, classic = false, gauntlet = false, gLevel = 0;
 
-function start(g, isDaily, special){
+function start(g, isDaily, special, level){
   daily = isDaily;
   game = g;
-  saveKey = isDaily ? "lineup-daily-"+todayKey() : null;
-  state = (isDaily && store.get(saveKey)) || { found:[], hinted:[], miss:0, hints:3, over:false, gaveUp:false };
-  $("mode").textContent = isDaily ? (special || "Today's puzzle") : "Practice";
+  classic = !!g.classic;
+  gauntlet = level!=null; gLevel = level||0;
+  saveKey = isDaily ? "lineup-daily-"+todayKey() : gauntlet ? gSaveKey(gLevel) : null;
+  state = (saveKey && store.get(saveKey)) || { found:[], hinted:[], miss:0, hints:3, over:false, gaveUp:false };
+  $("mode").textContent = isDaily ? (special || "Today's puzzle") : gauntlet ? "Gauntlet · Level "+(gLevel+1)+"/10" : (classic ? "80s to 2000s" : "Practice");
   $("date").textContent = fmtDate(game.date);
   $("team").textContent = game.team; showLogo(game.team, game.logo, game.flag); themePage(game.team);
   const y=+game.date.slice(0,4), m=+game.date.slice(5,7), sy = m>=9 ? y : y-1;
@@ -702,7 +813,7 @@ function where(name){
 function say(t,c){ const m=$("msg"); m.textContent=t; m.className="msg "+c; }
 
 function hint(){
-  const left = all().filter(p=>!state.found.includes(p[0]) && !state.hinted.includes(p[0]));
+  const left = all().filter(p=>p[1]!=null && !state.found.includes(p[0]) && !state.hinted.includes(p[0]));
   if (!left.length || state.hints<=0) return;
   const p = left[Math.floor(Math.random()*left.length)];
   state.hinted.push(p[0]); state.hints--;
@@ -754,11 +865,13 @@ function shareText(){
     n+"/"+total+" · "+points()+" pts\ndailylineup.ca";
 }
 function showEnd(){
+  if (gauntlet){ $("overlay").classList.remove("show"); if (state.over) gCleared(); return; }
   if (!state.over){ $("overlay").classList.remove("show"); return; }
   const key=(daily?"d":"p")+game.date+game.team;
   if (shownFor===key) return; shownFor=key;
   const total=all().length, n=state.found.length, pts=points(), h=3-state.hints;
-  $("cTag").textContent = daily ? "Today's final" : "Practice final";
+  $("cTag").textContent = daily ? "Today's final" : classic ? "80s–2000s final" : "Practice final";
+  $("practice2").textContent = classic ? "Next 80s–2000s lineup" : "Play a practice lineup";
   $("cTitle").textContent = n===total ? "Full lineup! 🚨" : n>=15 ? "Solid recall" : n>=10 ? "Not bad" : "Rough night";
   $("cFound").textContent = n+" / "+total+" players";
   $("cBreak").innerHTML = n+" × 100 = "+(n*100)+(h?"<br>"+h+" hint"+(h>1?"s":"")+" −"+(h*HINT_COST):"")+(n===total?"<br>Full lineup +"+PERFECT_BONUS:"");
@@ -774,7 +887,7 @@ function showEnd(){
 }
 $("closeCard").onclick=()=>$("overlay").classList.remove("show");
 $("seeBoard").onclick=()=>{ renderBoard(); $("overlay").classList.remove("show"); $("lb").scrollIntoView({behavior:"smooth"}); };
-$("practice2").onclick=()=>{ $("overlay").classList.remove("show"); practice(); };
+$("practice2").onclick=()=>{ $("overlay").classList.remove("show"); classic ? playClassic() : practice(); };
 $("copyBtn2").onclick = async ()=>{ try{ await navigator.clipboard.writeText(shareText()); $("copyBtn2").textContent="Copied ✓"; }catch(e){ $("copyBtn2").textContent="Couldn't copy"; } setTimeout(()=>$("copyBtn2").textContent="Share score",1800); };
 
 // ---------- LEADERBOARD (Supabase table "scores": one row per player per day) ----------
@@ -826,6 +939,104 @@ async function submitScore(){
     loadBoard();
   }catch(e){ $("cRank").textContent="Couldn't post right now"; }
 }
+// ---------- GAUNTLET (Supabase functions gauntlet_login / gauntlet_save; see setup SQL) ----------
+let GSESS = store.get("lineup-gauntlet");   // { name, key, hash, level, best }
+const gSaveKey = lvl => "lineup-g-"+(GSESS?GSESS.key:"x")+"-"+lvl;
+async function sha256(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function rpc(fn, body){
+  const r = await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn, { method:"POST",
+    headers:{ apikey:SUPABASE_KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function gCard(o){
+  $("gTag").textContent = o.tag || "Gauntlet";
+  $("gTitle").textContent = o.title; $("gText").innerHTML = o.text || "";
+  $("gLoginBox").style.display = o.login ? "" : "none"; $("gErr").textContent = "";
+  const lad=$("gLadder"); lad.innerHTML=""; lad.style.display = o.ladder ? "" : "none";
+  if (o.ladder && GSESS) for (let i=0;i<10;i++){ const d=document.createElement("div"); d.textContent=i+1;
+    if (i<GSESS.level) d.className="done"; else if (i===GSESS.level && !o.noNow) d.className="now"; lad.appendChild(d); }
+  $("gGo").textContent = o.go; $("gGo").onclick = o.onGo;
+  $("gAlt").style.display = o.alt ? "" : "none"; if (o.alt){ $("gAlt").textContent = o.alt; $("gAlt").onclick = o.onAlt; }
+  $("gLogout").style.display = o.logout ? "" : "none";
+  $("gOverlay").classList.add("show");
+}
+const gHide = ()=>$("gOverlay").classList.remove("show");
+const RULES = "10 lineups, easy to hard. Name <b>every</b> player to unlock the next level. Give up and there are no answers: the lineup just resets and you try it again.";
+function gOpen(){
+  if (!LB_READY) return gCard({ title:"Gauntlet", text:"The Gauntlet isn't connected yet.", go:"OK", onGo:gHide });
+  if (!GSESS) return gCard({ title:"Gauntlet", text:RULES+"<br><br>Log in to play. New name? Pick a PIN and your account is made. Use the same name + PIN on any device.",
+    login:true, go:"Enter the Gauntlet", onGo:gLogin });
+  if (GSESS.level>=10) return gCard({ tag:"Gauntlet complete", title:"🏆 "+GSESS.name, text:"You've beaten all 10 levels.", ladder:true, noNow:true,
+    go:"Run it back from Level 1", onGo:()=>gReset(), logout:true });
+  gCard({ tag:"Gauntlet · "+GSESS.name, title:"Level "+(GSESS.level+1)+" of 10", text:RULES, ladder:true,
+    go:"Play Level "+(GSESS.level+1), onGo:()=>{ gHide(); gPlay(GSESS.level); }, logout:true });
+}
+async function gLogin(){
+  const name=$("gName").value.trim().replace(/\s+/g," "), pin=$("gPin").value.trim();
+  if (name.length<2) return $("gErr").textContent="Pick a name (2–18 characters).";
+  if (!/^\d{4,8}$/.test(pin)) return $("gErr").textContent="PIN has to be 4–8 digits.";
+  const key=name.toLowerCase(); $("gGo").disabled=true; $("gErr").textContent="Checking…";
+  try{
+    const hash = await sha256("dailylineup:"+key+":"+pin);
+    const r = await rpc("gauntlet_login", { p_name:name, p_pin_hash:hash });
+    if (r.error==="wrong_pin"){ $("gErr").textContent="That name is taken or the PIN is wrong."; return; }
+    if (r.error){ $("gErr").textContent="Try a different name."; return; }
+    GSESS = { name:r.name, key, hash, level:r.level, best:r.best }; store.set("lineup-gauntlet", GSESS);
+    gOpen();
+  }catch(e){ $("gErr").textContent="Couldn't reach the Gauntlet right now. Try again in a bit."; }
+  finally{ $("gGo").disabled=false; }
+}
+function gPlay(lvl){ start(GAUNTLET[lvl], false, false, lvl); window.scrollTo({top:0,behavior:"smooth"}); }
+async function gSave(level){
+  GSESS.level=level; GSESS.best=Math.max(GSESS.best||0, level); store.set("lineup-gauntlet", GSESS);
+  try{ await rpc("gauntlet_save", { p_name:GSESS.name, p_pin_hash:GSESS.hash, p_level:level }); }catch(e){}
+}
+let gShown=null;
+function gCleared(){
+  const k=GSESS.key+"-"+gLevel; if (gShown===k) return; gShown=k;
+  const next=gLevel+1; if (next>GSESS.level) gSave(next);
+  if (next>=10) return gCard({ tag:"Gauntlet complete", title:"🏆 You beat the Gauntlet", text:"All 10 lineups, every player. Legend.", ladder:true, noNow:true,
+    go:"Back to today's puzzle", onGo:()=>{ gHide(); goToday(); } });
+  gCard({ tag:"Level "+next+" cleared ✓", title:"Full lineup!", text:game.team+" · "+fmtDate(game.date)+"<br>Level "+(next+1)+" is unlocked.", ladder:true,
+    go:"Play Level "+(next+1), onGo:()=>{ gHide(); gShown=null; gPlay(next); }, alt:"Later", onAlt:gHide });
+}
+function gGiveUp(){
+  gCard({ tag:"Level "+(gLevel+1), title:"Give up?", text:"No answers in the Gauntlet. Your guesses on this lineup get wiped and you'll have to try it again.",
+    go:"Keep trying", onGo:gHide, alt:"Give up & reset level", onAlt:()=>{ try{ localStorage.removeItem(gSaveKey(gLevel)); }catch(e){} gHide(); gPlay(gLevel); say("Level reset. No answers in the Gauntlet. Try again!","bad"); } });
+}
+function gReset(){ for (let i=0;i<10;i++) try{ localStorage.removeItem(gSaveKey(i)); }catch(e){} gSave(0); gShown=null; gHide(); gPlay(0); }
+$("gClose").onclick = gHide;
+$("gLogout").onclick = ()=>{ GSESS=null; try{ localStorage.removeItem("lineup-gauntlet"); }catch(e){} if (gauntlet) goToday(); gOpen(); };
+$("gPin").addEventListener("keydown", e=>{ if (e.key==="Enter") $("gGo").click(); });
+
+// All-time: every posted daily score, added up by name (same name = same player, capitals don't matter)
+async function loadAllTime(){
+  const box=$("atList");
+  if (!LB_READY){ box.innerHTML='<div class="lbnote">Leaderboard not connected yet.</div>'; return; }
+  try{
+    const rows=[]; const PAGE=1000;
+    for (let from=0; from<50000; from+=PAGE){
+      const r=await fetch(SUPABASE_URL+"/rest/v1/scores?select=name,pts,day&order=created_at.asc",
+        { headers:{ apikey:SUPABASE_KEY, Range:from+"-"+(from+PAGE-1) } });
+      if (!r.ok) throw new Error("HTTP "+r.status);
+      const part=await r.json(); rows.push(...part); if (part.length<PAGE) break;
+    }
+    const tot=new Map();
+    rows.forEach(r=>{ const name=String(r.name||"").trim().replace(/\s+/g," "); if(!name) return; const k=name.toLowerCase();
+      const t=tot.get(k)||{ name, pts:0, days:new Set() }; t.pts+=(+r.pts||0); t.days.add(r.day); tot.set(k,t); });
+    const list=[...tot.values()].sort((a,b)=>b.pts-a.pts || b.days.size-a.days.size).slice(0,50);
+    box.innerHTML="";
+    if (!list.length){ box.innerHTML='<div class="lbnote">No scores posted yet.</div>'; return; }
+    const mine=getName().toLowerCase();
+    list.forEach((t,i)=>{ const row=document.createElement("div"); row.className="lbrow"+(t.name.toLowerCase()===mine?" me":"");
+      [["r",(i<3?["🥇","🥈","🥉"][i]:i+1)],["n",t.name.slice(0,18)],["f",t.days.size+(t.days.size===1?" day":" days")],["p",t.pts.toLocaleString()]]
+        .forEach(([k,v])=>{ const e=document.createElement("div"); e.className=k; e.textContent=v; row.appendChild(e); }); box.appendChild(row); });
+  }catch(e){ box.innerHTML='<div class="lbnote">All-time leaderboard unavailable right now.</div>'; }
+}
 $("nameBtn").onclick=()=>{ const n=$("nameIn").value.trim().replace(/\s+/g," ").slice(0,18); if(!n) return; setName(n); $("nameRow").style.display="none"; submitScore(); };
 $("nameIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("nameBtn").click(); });
 loadBoard(); setInterval(loadBoard, 30000);
@@ -833,7 +1044,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadBoar
 
 $("form").addEventListener("submit", e=>{ e.preventDefault(); guess($("guess").value); });
 $("hintBtn").onclick = hint;
-$("giveBtn").onclick = ()=>{ state.over=true; state.gaveUp=true; render(); };
+$("giveBtn").onclick = ()=>{ if (gauntlet) return gGiveUp(); state.over=true; state.gaveUp=true; render(); };
 $("copyBtn").onclick = async ()=>{ try{ await navigator.clipboard.writeText(shareText()); $("copyBtn").textContent="Copied ✓"; }catch(e){ $("copyBtn").textContent="Long-press the box to copy"; } setTimeout(()=>$("copyBtn").textContent="Copy result",1800); };
 let deck = [];
 const practice = ()=>{
@@ -841,7 +1052,23 @@ const practice = ()=>{
   if (!deck.length) return;
   start(deck.shift(), false, false); window.scrollTo({top:0,behavior:"smooth"});
 };
-$("nextBtn").onclick = practice; $("practiceBtn").onclick = practice;
+let classicDeck = [];
+const playClassic = ()=>{
+  if (!classicDeck.length){ classicDeck = CLASSICS.slice().sort(()=>Math.random()-0.5); if (classicDeck.length>1 && classicDeck[0]===game) classicDeck.push(classicDeck.shift()); }
+  start(classicDeck.shift(), false, false); window.scrollTo({top:0,behavior:"smooth"});
+};
+$("nextBtn").onclick = ()=> classic ? playClassic() : practice(); $("practiceBtn").onclick = practice;
+// ☰ menu: 80s to 2000s lineups (or back to today's puzzle) + all-time leaderboard
+const closeMenu = ()=>$("menu").classList.remove("open");
+$("menuBtn").onclick = e=>{ e.stopPropagation(); $("mToday").style.display = daily ? "none" : ""; $("menu").classList.toggle("open"); };
+document.addEventListener("click", e=>{ if(!$("menu").contains(e.target)) closeMenu(); });
+const goToday = ()=>{ start(TODAY.g, true, TODAY.special); window.scrollTo({top:0,behavior:"smooth"}); };
+$("mToday").onclick = ()=>{ closeMenu(); $("overlay").classList.remove("show"); goToday(); };
+$("mClassic").onclick = ()=>{ closeMenu(); $("overlay").classList.remove("show"); playClassic(); };
+$("mGauntlet").onclick = ()=>{ closeMenu(); $("overlay").classList.remove("show"); gOpen(); };
+$("mAllTime").onclick = ()=>{ closeMenu(); $("atOverlay").classList.add("show"); loadAllTime(); };
+$("atClose").onclick = ()=>$("atOverlay").classList.remove("show");
+$("atOverlay").addEventListener("click", e=>{ if(e.target===$("atOverlay")) $("atOverlay").classList.remove("show"); });
 
 
 
