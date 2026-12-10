@@ -149,7 +149,7 @@
     <input id="guess" placeholder="Type a name, hit enter" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
   </form>
   <div class="msg" id="msg"></div>
-  <div class="rulesline">Wrong guesses don't count against you · +100 per player · hints −50 · full lineup +250</div>
+  <div class="rulesline">Wrong guesses don't count against you · leave the page and your lineup resets · +100 per player · hints −50 · full lineup +250</div>
   <div class="row">
     <button class="btn" id="hintBtn" type="button">💡 Hint (jersey #)</button>
     <button class="btn" id="giveBtn" type="button">Give up</button>
@@ -688,7 +688,36 @@ function start(g, isDaily, special, level){
   $("total").textContent = all().length;
   $("msg").textContent = ""; $("guess").value = "";
   render();
+  if (state.leftAt) leftCheck();
 }
+// ---------- ANTI-CHEAT: leave the page mid-game (daily + Gauntlet) and the lineup resets to 0 ----------
+// Covers today's daily and the current Gauntlet level even if you're in another mode when you leave.
+const LEAVE_GRACE = 3000;   // a quick 3-second slip (notification, accidental swipe) is forgiven
+let leftAt = null;
+function guardedKeys(){
+  const ks = ["lineup-daily-"+todayKey()];
+  if (typeof GSESS!=="undefined" && GSESS && GSESS.level<10) ks.push(gSaveKey(GSESS.level));
+  if (saveKey && !ks.includes(saveKey)) ks.push(saveKey);
+  return ks;
+}
+function markLeft(){ if (leftAt===null) leftAt = Date.now();
+  guardedKeys().forEach(k=>{ const st = k===saveKey ? state : store.get(k); if (st && !st.over && !st.leftAt){ st.leftAt = leftAt; store.set(k, st); } }); }
+function leftCheck(){
+  leftAt = null;
+  let current = false;
+  guardedKeys().forEach(k=>{
+    const st = k===saveKey ? state : store.get(k); if (!st || !st.leftAt) return;
+    const away = Date.now() - st.leftAt; delete st.leftAt;
+    if (!st.over && away > LEAVE_GRACE && (st.found.length || st.hinted.length)){
+      st.found = []; st.hinted = []; st.hints = 3; st.lastFound = null; if (k===saveKey) current = true;
+    }
+    store.set(k, st);
+  });
+  if (current){ render(); say("You left the page, so your lineup reset to 0. Stay on the page to keep your guesses.","bad"); }
+}
+document.addEventListener("visibilitychange", ()=>{ document.hidden ? markLeft() : leftCheck(); });
+window.addEventListener("pagehide", markLeft);
+window.addEventListener("pageshow", leftCheck);
 const all = () => [...game.F.flat(), ...game.D.flat(), ...game.G];
 
 function slot(p, label){
