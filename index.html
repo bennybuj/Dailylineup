@@ -586,8 +586,8 @@ const DECOYS = ["Tyler Bozak","Tim Gleason","Dave Bolland","Mark Fraser","Jerred
   "Mikko Koskinen","Kris Russell","Philip Broberg","Johnny Gaudreau","Andrew Mangiapane","Mikael Backlund","Anthony Mantha","Andreas Athanasiou","Jaroslav Halak","Ben Harpur","Libor Hajek","Jonny Brodzinski","Akira Schmid","Vitek Vanecek","Joonas Korpisalo","Alexander Wennberg","Keith Kinkaid","Vladislav Gavrikov","Markus Nutivaara","Jake Oettinger","Jeremy Swayman","Linus Ullmark","Leo Carlsson","Rasmus Andersson","Samuel Ersson","Shea Theodore","Travis Konecny","Adin Hill","Sam Montembeault","Macklin Celebrini","Logan Thompson","Louis Domingue","Anton Stralman","Adam Erne","Jesperi Kotkaniemi","Erik Gustafsson","Arvid Soderblom","Lukas Reichel","Isaak Phillips",
   "Ilya Sorokin","Micheal Haley","Chris Osgood","Kevin Hodson","Manny Legace","Joe Nieuwendyk","Jason Arnott","Bobby Holik","Eric Lindros","John LeClair","Ron Hextall","Peter Forsberg","Mario Lemieux","Jaromir Jagr","Henrik Zetterberg","Andy Moog","Cam Neely","Paul Coffey","Bill Ranford","Dylan DeMelo","Connor Ingram"];
 const ALIASES = { "jvr":"James van Riemsdyk", "nikolay kulemin":"Nikolai Kulemin", "jml":"John-Michael Liles", "grabo":"Mikhail Grabovski",
-  "ovi":"Alex Ovechkin", "ovechkin":"Alex Ovechkin", "kuzy":"Evgeny Kuznetsov", "geno":"Evgeni Malkin", "sid":"Sidney Crosby", "tj oshie":"T.J. Oshie", "oshie":"T.J. Oshie",
-  "ror":"Ryan O'Reilly", "petro":"Alex Pietrangelo", "binner":"Jordan Binnington", "chucky":"Matthew Tkachuk", "bob":"Sergei Bobrovsky", "bobrovsky":"Sergei Bobrovsky",
+  "ovi":"Alex Ovechkin", "kuzy":"Evgeny Kuznetsov", "geno":"Evgeni Malkin", "sid":"Sidney Crosby", "tj oshie":"T.J. Oshie",
+  "ror":"Ryan O'Reilly", "petro":"Alex Pietrangelo", "binner":"Jordan Binnington", "chucky":"Matthew Tkachuk", "bob":"Sergei Bobrovsky",
   "oel":"Oliver Ekman-Larsson", "kopi":"Anze Kopitar", "bergy":"Patrice Bergeron", "marchy":"Brad Marchand", "looch":"Milan Lucic", "dsp":"Devante Smith-Pelly", "slava kozlov":"Vyacheslav Kozlov", "slava fetisov":"Viacheslav Fetisov", "vlad konstantinov":"Vladimir Konstantinov", "joey kocur":"Joe Kocur", "maf":"Marc-Andre Fleury", "the dominator":"Dominik Hasek", "homer":"Tomas Holmstrom",
   "matt barzal":"Mathew Barzal", "joseph cecconi":"Joe Cecconi", "pld":"Pierre-Luc Dubois" };
 
@@ -741,20 +741,54 @@ function lev(a,b){ // edit distance; swapping two neighbouring letters counts as
 const simp = s => s.replace(/\s+/g,"").replace(/ck/g,"k").replace(/ph/g,"f").replace(/y/g,"i").replace(/w/g,"v").replace(/(.)\1+/g,"$1");
 // how many slips a name of this length forgives
 const tol = len => len<=3 ? 0 : len<=5 ? 1 : len<=8 ? 2 : len<=11 ? 3 : 4;
-const KEYS = {};
-function keysFor(name){
-  if (KEYS[name]) return KEYS[name];
-  const ln = last(name), parts = ln.split(/[\s-]+/).map(norm).filter(p=>p.length>=3);
-  const ks = [...new Set([norm(name), norm(ln), ...parts].map(simp).filter(Boolean))];
-  return KEYS[name] = ks;
+// First names that count as the same person (Mike = Michael, Alex = Alexander, Joe = Joseph …)
+const NICK = [["mike","mikey","michael","mikhail"],["jake","jacob","jakob"],["joe","joey","joseph","josef"],
+  ["bill","billy","will","willy","william"],["bob","bobby","rob","robbie","robby","robert"],["tony","anthony"],
+  ["sasha","alex","alexander","aleksander","alexandre","aleksandr","alexei","alexey"],["dave","davey","david"],
+  ["andy","drew","andrew","andrei","andre"],["tom","tommy","thomas","tomas"],["jim","jimmy","james","jamie"],
+  ["nate","nathan","nathaniel"],["jon","johnny","jonny","john","jonathan"],["ollie","oliver"],
+  ["nick","nicholas","nicklas","niklas","nikolai","nikolaj","nico","nicolas"],["matt","matty","matthew","mathew","mattias","matthias"],
+  ["chris","christopher","kris","kristopher"],["steve","stevie","steven","stephen","stefan"],["sam","sammy","samuel"],
+  ["ben","benny","benjamin"],["dan","danny","daniel"],["tim","timmy","timothy"],["ed","eddie","edward"],
+  ["fred","freddie","frederik","frederick","fredrik"],["greg","gregory"],["jeff","jeffrey"],["josh","joshua"],
+  ["ken","kenny","kenneth"],["ron","ronnie","ronald"],["ray","raymond"],["vince","vincent"],
+  ["zach","zack","zac","zachary","zackary"],["pat","patrick","patrik"],["max","maxime","maxim","maximilian"],
+  ["gabe","gabriel"],["geno","evgeni","evgeny"],["slava","viacheslav","vyacheslav"],["vlad","vladimir","vladislav"],
+  ["phil","phillip","philip","philipp"],["tj","tyler"],["jj","john"]];
+const NICKMAP = {}; NICK.forEach((g,i)=>g.forEach(n=>(NICKMAP[n]=NICKMAP[n]||[]).push(i)));
+const sameNick = (a,b)=> (NICKMAP[a]||[]).some(i=>(NICKMAP[b]||[]).includes(i));
+// how close a typed first name is (null = not close enough)
+function firstD(g, f){
+  if (g===f) return 0;
+  const sg=simp(g), sf=simp(f); let d=null;
+  const l=lev(sg,sf); if (l<=Math.max(1,tol(Math.max(sg.length,sf.length)))) d=l;   // first-name typo OK when the last name is right
+  if (sg.length>=3 && sf.startsWith(sg)) d = d===null ? 0.5 : Math.min(d,0.5);      // Alex → Alexander
+  if (sameNick(g,f)) d = d===null ? 0.5 : Math.min(d,0.5);                           // Mike → Michael
+  return d;
 }
-// distance of a guess to a name (lower = closer); null if not close enough
-function closeness(q, name){
+// how close a typed last name is: typos are fine ("whte" → White); a part of a two-part last name also works
+const LKEYS = {};
+function lastKeys(name){
+  if (LKEYS[name]) return LKEYS[name];
+  const ln = last(name), parts = ln.split(/[\s-]+/).map(norm).filter(p=>p.length>=3);
+  return LKEYS[name] = [...new Set([norm(ln).replace(/ /g,""), ...parts].map(simp).filter(Boolean))];
+}
+function lastD(g, name){
+  const sg=simp(g); let best=null;
+  for (const k of lastKeys(name)){ const d=lev(sg,k); if (d<=tol(Math.max(sg.length,k.length)) && (best===null||d<best)) best=d; }
+  return best;
+}
+// distance of a full-name guess to a player (lower = closer); null if not close enough.
+// One word = last name only (typos OK), so typing just a first name like "Jason" never gets a point.
+// Two+ words = first + last name, and either one can have a typo.
+function closeness(words, name){
+  if (words.length===1) return lastD(words[0], name);
+  const first = norm(name.split(" ")[0]).replace(/ /g,"");
   let best=null;
-  for (const k of keysFor(name)){
-    let d = lev(q,k);
-    if (q.length>=4 && k.startsWith(q)) d = Math.min(d, 0.5);   // typed the start of the name ("ekman", "luostar")
-    if (d<=tol(Math.max(k.length, q.length)) && (best===null || d<best)) best=d;
+  for (let i=1;i<words.length;i++){
+    const df = firstD(words.slice(0,i).join(""), first); if (df===null) continue;
+    const dl = lastD(words.slice(i).join(""), name);    if (dl===null) continue;
+    const d = df+dl; if (best===null || d<best) best=d;
   }
   return best;
 }
@@ -762,7 +796,7 @@ function closeness(q, name){
 function resolve(raw){
   let q = norm(raw); if (!q) return null;
   if (ALIASES[q]) q = norm(ALIASES[q]);
-  q = simp(q);
+  q = q.split(" ").filter(Boolean);
   const roster = all(), rosterNames = roster.map(p=>p[0]);
   let rBest=null, rHits=[];
   roster.forEach(p=>{ const d=closeness(q,p[0]); if(d===null) return;
