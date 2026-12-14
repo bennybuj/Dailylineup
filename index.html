@@ -1095,8 +1095,13 @@ async function loadAllTime(){
     box.innerHTML="";
     if (!list.length){ box.innerHTML='<div class="lbnote">No scores posted yet.</div>'; return; }
     const mine=getName().toLowerCase();
+    // streak = days in a row with a posted daily score, counting back from today (or yesterday if today isn't played yet)
+    const ds = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const streakOf = days => { const d=today0(); if (!days.has(ds(d))) d.setDate(d.getDate()-1);
+      let n=0; while (days.has(ds(d))){ n++; d.setDate(d.getDate()-1); } return n; };
     list.forEach((t,i)=>{ const row=document.createElement("div"); row.className="lbrow"+(t.name.toLowerCase()===mine?" me":"");
-      [["r",(i<3?["🥇","🥈","🥉"][i]:i+1)],["n",t.name.slice(0,18)],["f",t.days.size+(t.days.size===1?" day":" days")],["p",t.pts.toLocaleString()]]
+      const st=streakOf(t.days);
+      [["r",(i<3?["🥇","🥈","🥉"][i]:i+1)],["n",t.name.slice(0,18)+(st>=2?" 🔥"+st:"")],["f",t.days.size+(t.days.size===1?" day":" days")],["p",t.pts.toLocaleString()]]
         .forEach(([k,v])=>{ const e=document.createElement("div"); e.className=k; e.textContent=v; row.appendChild(e); }); box.appendChild(row); });
   }catch(e){ box.innerHTML='<div class="lbnote">All-time leaderboard unavailable right now.</div>'; }
 }
