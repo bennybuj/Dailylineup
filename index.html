@@ -400,6 +400,59 @@ const GAMES = [
     D:[[["Zach Werenski",8],["Seth Jones",3]],[["Scott Harrington",4],["David Savard",58]],[["Adam Clendening",6],["Dean Kukan",14]]],
     G:[["Sergei Bobrovsky",72]] },
 ];
+// New random teams, played in this order starting Thu Dec 17, 2026 (then the full list keeps rotating)
+const NEW_START = new Date(2026,11,17);
+const NEWQ = [
+  { team:"Arizona Coyotes", date:"2023-12-16", logo:"ARI", opp:"vs Buffalo Sabres", note:"Regular season · W 2–0",
+    F:[[["Clayton Keller",9],["Nick Schmaltz",8],["Jason Zucker",16]],
+       [["Matias Maccelli",63],["Nick Bjugstad",17],["Lawson Crouse",67]],
+       [["Michael Carcone",53],["Jack McBain",22],["Alex Kerfoot",15]],
+       [["Zach Sanford",12],["Logan Cooley",92],["Liam O'Brien",38]]],
+    D:[[["J.J. Moser",90],["Matt Dumba",24]],[["Juuso Valimaki",4],["Troy Stecher",51]],[["Travis Dermott",33],["Michael Kesselring",5]]],
+    G:[["Karel Vejmelka",70]] },
+  { team:"Minnesota Wild", date:"2023-12-07", logo:"MIN", opp:"at Vancouver Canucks", note:"Regular season · L 0–2",
+    F:[[["Kirill Kaprizov",97],["Marco Rossi",23],["Mats Zuccarello",36]],
+       [["Marcus Johansson",90],["Joel Eriksson Ek",14],["Matt Boldy",12]],
+       [["Marcus Foligno",17],["Frederick Gaudreau",89],["Pat Maroon",20]],
+       [["Brandon Duhaime",21],["Connor Dewar",26],["Ryan Hartman",38]]],
+    D:[[["Jonas Brodin",25],["Brock Faber",7]],[["Jake Middleton",5],["Jared Spurgeon",46]],[["Alex Goligoski",33],["Jon Merrill",4]]],
+    G:[["Filip Gustavsson",32]] },
+  { team:"Philadelphia Flyers", date:"2023-12-12", logo:"PHI", opp:"at Nashville Predators", note:"Regular season · L 2–3 (OT)",
+    F:[[["Tyson Foerster",71],["Sean Couturier",14],["Travis Konecny",11]],
+       [["Joel Farabee",86],["Scott Laughton",21],["Cam Atkinson",89]],
+       [["Owen Tippett",74],["Morgan Frost",48],["Bobby Brink",10]],
+       [["Nicolas Deslauriers",44],["Ryan Poehling",25],["Garnet Hathaway",19]]],
+    D:[[["Cam York",8],["Travis Sanheim",6]],[["Nick Seeler",24],["Sean Walker",26]],[["Egor Zamula",5],["Rasmus Ristolainen",55]]],
+    G:[["Samuel Ersson",33]] },
+  { team:"Anaheim Ducks", date:"2024-12-14", logo:"ANA", opp:"at Columbus Blue Jackets", note:"Regular season · W 4–3 (OT)",
+    F:[[["Frank Vatrano",77],["Ryan Strome",16],["Troy Terry",19]],
+       [["Alex Killorn",17],["Leo Carlsson",91],["Brett Leason",20]],
+       [["Cutter Gauthier",61],["Mason McTavish",23],["Robby Fabbri",13]],
+       [["Brock McGinn",26],["Isac Lundestrom",21],["Jansen Harkins",38]]],
+    D:[[["Pavel Mintyukov",34],["Jacob Trouba",65]],[["Jackson LaCombe",2],["Radko Gudas",7]],[["Olen Zellweger",51],["Brian Dumoulin",6]]],
+    G:[["John Gibson",36]] },
+  { team:"Vancouver Canucks", date:"2023-12-07", logo:"VAN", opp:"vs Minnesota Wild", note:"Regular season · W 2–0",
+    F:[[["Ilya Mikheyev",65],["Elias Pettersson",40],["Sam Lafferty",18]],
+       [["Nils Hoglander",21],["J.T. Miller",9],["Brock Boeser",6]],
+       [["Dakota Joshua",81],["Teddy Blueger",53],["Conor Garland",8]],
+       [["Andrei Kuzmenko",96],["Nils Aman",88],["Phillip Di Giuseppe",34]]],
+    D:[[["Quinn Hughes",43],["Filip Hronek",17]],[["Nikita Zadorov",91],["Tyler Myers",57]],[["Ian Cole",82],["Noah Juulsen",47]]],
+    G:[["Casey DeSmith",29]] },
+  { team:"Calgary Flames", date:"2022-11-01", logo:"CGY", opp:"vs Seattle Kraken", note:"Regular season · L 4–5",
+    F:[[["Jonathan Huberdeau",10],["Nazem Kadri",91],["Andrew Mangiapane",88]],
+       [["Milan Lucic",17],["Elias Lindholm",28],["Tyler Toffoli",73]],
+       [["Dillon Dube",29],["Mikael Backlund",11],["Blake Coleman",20]],
+       [["Trevor Lewis",22],["Adam Ruzicka",63],["Brett Ritchie",24]]],
+    D:[[["Noah Hanifin",55],["Rasmus Andersson",4]],[["MacKenzie Weegar",52],["Chris Tanev",8]],[["Nikita Zadorov",16],["Michael Stone",26]]],
+    G:[["Dan Vladar",80]] },
+  { team:"Nashville Predators", date:"2023-12-12", logo:"NSH", opp:"vs Philadelphia Flyers", note:"Regular season · W 3–2 (OT)",
+    F:[[["Filip Forsberg",9],["Ryan O'Reilly",90],["Gustav Nyquist",14]],
+       [["Kiefer Sherwood",44],["Tommy Novak",82],["Luke Evangelista",77]],
+       [["Yakov Trenin",13],["Cody Glass",8],["Colton Sissons",10]],
+       [["Cole Smith",36],["Michael McCarron",47],["Juuso Parssinen",75]]],
+    D:[[["Roman Josi",59],["Dante Fabbro",57]],[["Ryan McDonagh",27],["Alexandre Carrier",45]],[["Jeremy Lauzon",3],["Luke Schenn",2]]],
+    G:[["Juuse Saros",74]] },
+];
 // Monday specials: international games. Mondays from Nov 30, 2026 take the next special in order;
 // other days keep walking through GAMES (so no daily puzzle is skipped). Once specials run out, Mondays get a regular puzzle.
 const SPECIALS = [
@@ -455,6 +508,13 @@ const FRIDAYS = [
        [["Dillon Dube",9],["Anthony Cirelli",22],["Mitchell Stephens",27]]],
     D:[[["Thomas Chabot",5],["Kale Clague",10]],[["Jake Bean",2],["Noah Juulsen",3]],[["Jeremy Lauzon",15],["Dante Fabbro",8]]],
     G:[["Carter Hart",31]], extra:["Michael McLeod"] },
+  { team:"Canada", date:"2023-01-05", flag:"🇨🇦", label:"World Junior Friday 🇨🇦", event:"2023 World Juniors", opp:"vs Czechia (Halifax)", note:"Gold medal game · W 3–2 (OT)",
+    F:[[["Joshua Roy",9],["Logan Stankoven",10],["Connor Bedard",16]],
+       [["Brennan Othmann",7],["Shane Wright",15],["Dylan Guenther",11]],
+       [["Zach Dean",14],["Nathan Gaucher",21],["Zack Ostapchuk",20]],
+       [["Reid Schaefer",12],["Caedan Bankier",18],["Adam Fantilli",19]]],
+    D:[[["Ethan Del Mastro",24],["Olen Zellweger",3]],[["Nolan Allan",2],["Brandt Clarke",5]],[["Kevin Korchinski",25],["Jack Matier",27]]],
+    G:[["Thomas Milic",1]], extra:["Owen Beck"] },
 ];
 // Practice-only lineups (never the daily puzzle). Practice also cycles through every past daily/special puzzle.
 const PRACTICE = [
@@ -635,6 +695,13 @@ const today0 = () => { const d=new Date(); return new Date(d.getFullYear(),d.get
 const DAY0 = new Date(2026,10,19), SPECIAL_START = new Date(2026,10,30);   // Mon Nov 30, 2026 = first Monday special
 const FRIDAY_START = new Date(2026,11,4);                                    // Fri Dec 4, 2026 = first Friday special
 // special = the label shown at the top ("Monday special 🌍", "World Junior Friday 🇨🇦"…) or false on a regular day
+// regular-day counter (days that aren't a Monday/Friday special) — same math as puzzleFor
+function regIndex(day){
+  const di = Math.round((day - DAY0)/864e5); let m=0, f=0;
+  for (const t=new Date(SPECIAL_START); t<day; t.setDate(t.getDate()+1)) if (t.getDay()===1) m++;
+  for (const t=new Date(FRIDAY_START);  t<day; t.setDate(t.getDate()+1)) if (t.getDay()===5) f++;
+  return di - Math.min(m, SPECIALS.length) - Math.min(f, FRIDAYS.length);
+}
 function puzzleFor(day){
   const di = Math.round((day - DAY0)/864e5);
   let m = 0, f = 0;
@@ -643,7 +710,12 @@ function puzzleFor(day){
   if (day>=SPECIAL_START && day.getDay()===1 && m<SPECIALS.length) return { g:SPECIALS[m], special:"Monday special 🌍" };
   if (day>=FRIDAY_START  && day.getDay()===5 && f<FRIDAYS.length)  return { g:FRIDAYS[f],  special:FRIDAYS[f].label || "World Junior Friday" };
   const i = di - Math.min(m, SPECIALS.length) - Math.min(f, FRIDAYS.length);
-  return { g:GAMES[((i%GAMES.length)+GAMES.length)%GAMES.length], special:false };
+  const cut = regIndex(NEW_START);
+  if (i < cut) return { g:GAMES[((i%GAMES.length)+GAMES.length)%GAMES.length], special:false };   // past days never change
+  const j = i - cut;
+  if (j < NEWQ.length) return { g:NEWQ[j], special:false };                                      // the new teams first
+  const ALL = GAMES.concat(NEWQ), k = (cut % GAMES.length) + (j - NEWQ.length);                    // then everything rotates
+  return { g:ALL[k % ALL.length], special:false };
 }
 // practice = practice-only lineups + daily puzzles that are at least 2 weeks old.
 // Never today's puzzle, never anything coming up in the next 60 days (so practice can't spoil a daily).
@@ -662,7 +734,7 @@ function practicePool(){
   return pool;
 }
 
-const POOL = [...new Set(GAMES.concat(SPECIALS, FRIDAYS, PRACTICE, CLASSICS, GAUNTLET_EXTRA).flatMap(g=>[...g.F.flat(),...g.D.flat(),...g.G].map(p=>p[0])).concat(DECOYS))].sort((a,b)=>last(a).localeCompare(last(b)));
+const POOL = [...new Set(GAMES.concat(NEWQ, SPECIALS, FRIDAYS, PRACTICE, CLASSICS, GAUNTLET_EXTRA).flatMap(g=>[...g.F.flat(),...g.D.flat(),...g.G].map(p=>p[0])).concat(DECOYS))].sort((a,b)=>last(a).localeCompare(last(b)));
 
 // ---------- POINTS ----------
 const PER_PLAYER=100, HINT_COST=50, PERFECT_BONUS=250;
